@@ -10,9 +10,9 @@ Mỗi thư mục con là một **repository độc lập** (có lịch sử Git,
 
 | Dự án | Trạng thái | Bài toán & Điểm nhấn kỹ thuật | Tài liệu |
 |---|---|---|---|
-| **[edge-mtmc-tracker](./edge-mtmc-tracker)** | `M0 — Spec & Architecture` | **Edge-Cloud Multi-Camera Multi-Target Tracking (MTMC) & Smart City Analytics**: YOLO11 + Improved SCT (`C-BIoU`, `NSA Kalman`) + Lazy Quality-Aware Re-ID (`OSNet`/`ResNet18-IBN`) + Spatio-Temporal Graph & `k`-Reciprocal Re-ranking + TensorRT/ONNX Edge Simulation + Track-based Anti-False-Alarm Rules | [README](./edge-mtmc-tracker/README.md) · [STATUS](./edge-mtmc-tracker/STATUS.md) · [PRD](./edge-mtmc-tracker/docs/01-PRD-AND-SCOPE.md) |
+| **[edge-mtmc-tracker](./edge-mtmc-tracker)** | `M0 — Spec & Architecture` | **Edge-Cloud Multi-Camera Multi-Target Tracking (MTMC) & Smart City Analytics**: YOLO11 + Improved SCT (`C-BIoU`, `NSA Kalman`) + Lazy Quality-Aware Re-ID (`OSNet`/`ResNet18-IBN`) + Spatio-Temporal Graph & `k`-Reciprocal Re-ranking + TensorRT/ONNX Edge Simulation + Track-based Anti-False-Alarm Rules | [README](./edge-mtmc-tracker/README.md) · [STATUS](./edge-mtmc-tracker/STATUS.md) · [LESSONS](./edge-mtmc-tracker/LESSONS.md) · [PRD](./edge-mtmc-tracker/docs/01-PRD-AND-SCOPE.md) · [Error/Runbooks](./edge-mtmc-tracker/docs/09-ERROR-CONVENTIONS-LOGGING-AND-RUNBOOKS.md) |
 
-> Xem lộ trình tổng thể các dự án CV tiếp theo tại [ROADMAP.md](./ROADMAP.md).
+> Xem lộ trình tổng thể các dự án CV tiếp theo tại [ROADMAP.md](./ROADMAP.md) và quy chuẩn chung toàn workspace (Mã lỗi, Log, VMS Policy) tại [CONVENTIONS.md](./CONVENTIONS.md).
 
 ---
 

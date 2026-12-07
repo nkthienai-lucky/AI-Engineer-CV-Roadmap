@@ -1,12 +1,12 @@
 # CONVENTIONS — AI-Engineer-CV
 
-Bộ quy chuẩn kỹ thuật dùng chung cho mọi repository trong workspace `AI-Engineer-CV` nhằm đảm bảo tính đồng bộ production-grade giữa các bài toán mà không cần gộp thành một Monolith nặng nề.
+Bộ quy chuẩn kỹ thuật dùng chung cho mọi repository anh em nằm trong thư mục workspace `AI-Engineer-CV/` nhằm đảm bảo tính đồng bộ production-grade giữa các bài toán mà không cần gộp thành một Monolith nặng nề.
 
 ---
 
-## 1. Cấu trúc tài liệu bắt buộc trong mỗi Sub-Repo
+## 1. Cấu trúc tài liệu bắt buộc trong mỗi Repo dự án
 
-Mỗi dự án con (như `edge-mtmc-tracker/`, `smart-traffic-vn/`, `open-vocab-video-analytics/`) **bắt buộc** có ngay từ Milestone `M0` bộ khung gọn nhẹ (tránh viết spec quá cồng kềnh trước khi chạy baseline), rồi hoàn thiện runbook/hợp đồng chi tiết sau `M2–M4`:
+Mỗi repo dự án anh em trong `AI-Engineer-CV/` (như `edge-mtmc-tracker/`, `smart-traffic-vn/`, `open-vocab-video-analytics/`) **bắt buộc** có ngay từ Milestone `M0` bộ khung gọn nhẹ (tránh viết spec quá cồng kềnh trước khi chạy baseline), rồi hoàn thiện runbook/hợp đồng chi tiết sau `M2–M4`:
 
 | File / Thư mục | Mục đích | Thời điểm hoàn thiện |
 |---|---|---|

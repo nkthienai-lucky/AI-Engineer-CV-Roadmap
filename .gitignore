@@ -35,7 +35,3 @@ mlruns/
 Thumbs.db
 .vscode/
 .idea/
-
-# Nested standalone sub-repositories (each project manages its own git history;
-# convert to git submodules when remote GitHub URLs are added)
-edge-mtmc-tracker/

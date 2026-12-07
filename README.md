@@ -1,8 +1,8 @@
-# AI-Engineer-CV
+# AI-Engineer-CV-Roadmap
 
-Không gian làm việc chuyên biệt cho các dự án **Computer Vision, Multi-Object Tracking (MOT), Multi-Target Multi-Camera Tracking (MTMC), Edge AI & Smart City Video Analytics**.
+Hub lộ trình, quy chuẩn kiến trúc và danh mục dự án cho không gian làm việc **`AI-Engineer-CV`** (**Computer Vision, Multi-Object Tracking (MOT), Multi-Target Multi-Camera Tracking (MTMC), Edge AI & Smart City Video Analytics**).
 
-Mỗi thư mục con là một **repository độc lập** (có lịch sử Git, cấu hình môi trường, tài liệu kiến trúc và benchmark riêng) theo mô hình **Independent Polyrepos**, giúp tách biệt hoàn toàn với nhánh hệ thống LLM ([edge-llm-gateway](https://github.com/nkthienai-lucky/edge-llm-gateway), [AI-Engineer-Roadmap](https://github.com/nkthienai-lucky/AI-Engineer-Roadmap)) và chỉ tích hợp lỏng qua API khi cần.
+Mỗi dự án là một **repository độc lập nằm ngang hàng** trong thư mục chứa `AI-Engineer-CV/` (`AI-Engineer-CV-Roadmap/`, `edge-mtmc-tracker/`, `smart-traffic-vn/`...) theo mô hình **Independent Polyrepos**, tách biệt hoàn toàn với nhánh hệ thống LLM ([edge-llm-gateway](https://github.com/nkthienai-lucky/edge-llm-gateway), [AI-Engineer-Roadmap](https://github.com/nkthienai-lucky/AI-Engineer-Roadmap)) và chỉ tích hợp lỏng qua API khi cần.
 
 ---
 
@@ -28,5 +28,5 @@ Mỗi thư mục con là một **repository độc lập** (có lịch sử Git,
 
 ## Quy ước tổ chức & Independent Polyrepos (Option B)
 
-- Workspace áp dụng mô hình **Independent Polyrepos + Hub Repo**: mỗi dự án con (như `edge-mtmc-tracker/`) là một **standalone git repository** đẩy lên repository GitHub riêng biệt và được ghim/cài CI độc lập, đồng thời được liệt kê trong `.gitignore` của repo Hub `AI-Engineer-CV`.
-- Không dùng Git Submodules cho các dự án con vì trên giao diện web GitHub, đường dẫn Markdown trỏ sâu vào bên trong submodule (`./subrepo/docs/...`) sẽ trả về `404` và phát sinh nhiễu commit cập nhật SHA ở repo cha; thay vào đó, repo Hub liên kết trực tiếp qua URL GitHub đầy đủ.
+- Workspace áp dụng mô hình **Independent Polyrepos + Roadmap Hub Repo** (không lồng `.git`): thư mục gốc `AI-Engineer-CV/` là thư mục chứa thuần (không có `.git`), bên trong gồm repo Hub `AI-Engineer-CV-Roadmap/` nằm ngang hàng với từng repo dự án độc lập (`edge-mtmc-tracker/`, `smart-traffic-vn/`...).
+- Không dùng Git Submodules vì trên giao diện web GitHub, đường dẫn Markdown trỏ sâu vào bên trong submodule (`./subrepo/docs/...`) sẽ trả về `404` và phát sinh nhiễu commit cập nhật SHA; thay vào đó, repo `AI-Engineer-CV-Roadmap` liên kết trực tiếp tới từng repo qua URL GitHub đầy đủ.

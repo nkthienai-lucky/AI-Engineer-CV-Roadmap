@@ -1,0 +1,41 @@
+# Python & ML environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets & local config
+.env
+.env.*
+!.env.example
+
+# Heavy CV artifacts, datasets & weights
+data/
+datasets/
+videos/
+runs/
+outputs/
+mlruns/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.trt
+*.mp4
+*.avi
+*.mkv
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Nested standalone sub-repositories (each project manages its own git history;
+# convert to git submodules when remote GitHub URLs are added)
+edge-mtmc-tracker/

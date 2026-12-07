@@ -8,17 +8,17 @@ Lộ trình xây dựng chuỗi dự án Computer Vision theo hướng **Product
 
 | Giai đoạn | Dự án | Trọng tâm kỹ thuật | Dataset chính | Trạng thái |
 |---|---|---|---|---|
-| **Project 1** | `edge-mtmc-tracker` | Edge-Cloud MTMC, C-BIoU, NSA Kalman, Lazy Quality Re-ID, Spatio-Temporal Graph, TensorRT FP16/INT8, Anti-False-Alarm | `CityFlow`, `Synthehicle`, `VisDrone-MOT`, `Wildtrack`, `MMPTrack` | **Active (`M0` Docs Complete)** |
-| **Project 2** | `smart-traffic-vn` *(Planned)* | Chuyên biệt hóa camera giao thông Việt Nam (xe máy mật độ cao, góc xiên, 10–15 FPS, Perspective-aware tracking, LPR Temporal Voting, đo tốc độ Homography) | `VisDrone-MOT` + tập `Vietnam Traffic` + video thực tế + Proxy Metrics | Planned |
-| **Shared Phase** | `cv-edge-sdk` *(Planned after P2)* | Trích xuất thin package dùng chung từ P1 + P2 (`TRT/ONNX BaseDetector`, `C-BIoU + NSA Kalman`, `cv_logging` scrubbing/rate-limit); nối vào VMS chuẩn qua `MediaMTX` | — | Planned after P2 |
-| **Project 3** | `football-tactical-track` *(Planned)* | Tracking thể thao phi tuyến trên mặt phẳng sân 2D (Pitch Keypoints Homography, OC-SORT, Team-aware constraint, phát hiện bóng nhỏ) | `SoccerNet-Tracking`, `SportsMOT` | Planned |
-| **Project 4** | `bev-3d-perception` *(Planned)* | Multi-Camera 3D Perception & Bird's-Eye-View Tracking trong nhà máy / khu đô thị | `AI City Challenge 3D`, `nuScenes` | Backlog |
+| **Project 1** | [`edge-mtmc-tracker`](https://github.com/nkthienai-lucky/edge-mtmc-tracker) | Edge-Cloud MTMC (v1: Native Batched `TRT 10.8+ FP16`, `MediaMTX`, `C-BIoU`, `NSA Kalman`, `Lazy Quality Re-ID 512-dim`, `NATS JetStream`, `Qdrant` Spatio-Temporal Graph, `FastAPI`, Anti-False-Alarm; v2 tùy chọn: Rust `edge-rs`, `$0` Cloud, `gemini-decision-1`) | `VisDrone-MOT` (SCT), `Synthehicle`, `CityFlow`, `Wildtrack` | **Active (`M0` Reconciled)** |
+| **Project 2** | `smart-traffic-vn` *(Planned)* | Chuyên biệt hóa giao thông Việt Nam & **Data-Centric CV** (fine-tuning detector & Re-ID xe máy/người lái, active learning / hard-negative mining, góc xiên 10–15 FPS, Perspective-aware tracking, LPR Temporal Voting, đo tốc độ Homography) | `VisDrone-MOT` + tập `Vietnam Traffic` + video thực tế + Proxy Metrics | Planned |
+| **Shared Phase** | `cv-edge-sdk` *(Planned after P2)* | Trích xuất thin Python package (`uv`/`pip`, tùy chọn binding `PyO3` Rust hot-path nếu cần) dùng chung từ P1 + P2 (`BaseDetector` ONNX/TRT, `C-BIoU + NSA Kalman`, `cv_logging` scrubbing/rate-limit); nối vào VMS chuẩn qua `MediaMTX` | — | Planned after P2 |
+| **Project 3** | `open-vocab-video-analytics` *(Planned)* | **Multimodal VLM + Open-Vocabulary Grounding & Video Mask Tracking** (`SAM2` / `SigLIP` / small VLM distillation) cho phân tích sự kiện & truy vấn ngôn ngữ tự nhiên trên video | `SA-V`, `LVOS`, `Ref-Youtube-VOS`, `LVIS` | Planned |
+| **Project 4** | `bev-3d-perception` *(Planned)* | Multi-Camera 3D Perception & Bird's-Eye-View Tracking trong nhà máy / khu đô thị | `AI City Challenge 3D`, `nuScenes-mini` / keyframes | Backlog |
 
 ---
 
 ## Nguyên tắc chung cho toàn bộ Workspace
 
-1. **Đo lường định lượng làm gốc:** Mọi cải tiến thuật toán đều phải có **Ablation Study** so sánh với Baseline (`HOTA`, `IDF1`, `MOTA`, `IDSW`, `FPS`, `VRAM`) bằng chuẩn `TrackEval`.
-2. **Không chỉ dừng ở Notebook:** Mỗi dự án phải đi trọn vòng đời từ thuật toán → tối ưu runtime (`ONNX` / `TensorRT`) → đóng gói dịch vụ (`Docker Compose`, `FastAPI`, telemetry) → tài liệu kiến trúc, `LESSONS.md`, mã lỗi/log chuẩn ([CONVENTIONS.md](./CONVENTIONS.md)) và ADR đầy đủ.
-3. **Không tự xây Monolith VMS:** Dùng `MediaMTX` làm tầng VMS Media Plane và giữ các repo AI xử lý độc lập theo đặc thù từng bài toán ([ADR-004](./edge-mtmc-tracker/docs/adr/ADR-004-vms-backbone-vs-standalone-cv-repos.md)).
+1. **Đo lường định lượng làm gốc:** Mọi cải tiến thuật toán đều phải có **Ablation Study** so sánh với Baseline (`HOTA`, `IDF1`, `MOTA`, `IDSW`, `FPS`, `VRAM`) bằng chuẩn `TrackEval` (kèm MTMC evaluator cho bài toán đa camera).
+2. **Không chỉ dừng ở Notebook:** Mỗi dự án phải đi trọn vòng đời từ thuật toán → tối ưu runtime (`ONNX` / `TensorRT`, `uv` ghim `Python 3.12`) → đóng gói dịch vụ (`Native WSL2 GPU Worker` + `Docker CPU Infra`, `FastAPI`, telemetry) → kiểm soát bản quyền (`AGPL-3.0` guardrails sau `BaseDetector`) → tài liệu kiến trúc, `LESSONS.md`, mã lỗi/log chuẩn ([CONVENTIONS.md](./CONVENTIONS.md)) và ADR đầy đủ.
+3. **Không tự xây Monolith VMS:** Dùng `MediaMTX` làm tầng VMS Media Plane (ghép `go2rtc` nếu cần stream qua Cloudflare Tunnel) và giữ các repo AI xử lý độc lập theo đặc thù từng bài toán ([ADR-004](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/docs/adr/ADR-004-vms-backbone-vs-standalone-cv-repos.md), [ADR-005](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/docs/adr/ADR-005-rust-go-kornia-zerocopy-and-zero-cost-stack.md)).
 4. **Chuyển giao domain minh bạch:** Khi áp dụng sang domain thực tế thiếu nhãn GT (như camera đường phố Việt Nam), kết hợp benchmark trên tập GT tương đồng gần nhất + đo **Proxy Metrics** trên video đích thay vì ước lượng cảm tính.

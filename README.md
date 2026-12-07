@@ -2,7 +2,7 @@
 
 Không gian làm việc chuyên biệt cho các dự án **Computer Vision, Multi-Object Tracking (MOT), Multi-Target Multi-Camera Tracking (MTMC), Edge AI & Smart City Video Analytics**.
 
-Mỗi thư mục con là một **repository độc lập** (có lịch sử Git, cấu hình môi trường, tài liệu kiến trúc và benchmark riêng), giúp tách biệt hoàn toàn với nhánh hệ thống LLM tại `../AI-Engineer-LLM`.
+Mỗi thư mục con là một **repository độc lập** (có lịch sử Git, cấu hình môi trường, tài liệu kiến trúc và benchmark riêng) theo mô hình **Independent Polyrepos**, giúp tách biệt hoàn toàn với nhánh hệ thống LLM ([edge-llm-gateway](https://github.com/nkthienai-lucky/edge-llm-gateway), [AI-Engineer-Roadmap](https://github.com/nkthienai-lucky/AI-Engineer-Roadmap)) và chỉ tích hợp lỏng qua API khi cần.
 
 ---
 
@@ -10,7 +10,7 @@ Mỗi thư mục con là một **repository độc lập** (có lịch sử Git,
 
 | Dự án | Trạng thái | Bài toán & Điểm nhấn kỹ thuật | Tài liệu |
 |---|---|---|---|
-| **[edge-mtmc-tracker](./edge-mtmc-tracker)** | `M0 — Spec & Architecture` | **Edge-Cloud Multi-Camera Multi-Target Tracking (MTMC) & Smart City Analytics**: YOLO11 + Improved SCT (`C-BIoU`, `NSA Kalman`) + Lazy Quality-Aware Re-ID (`OSNet`/`ResNet18-IBN`) + Spatio-Temporal Graph & `k`-Reciprocal Re-ranking + TensorRT/ONNX Edge Simulation + Track-based Anti-False-Alarm Rules | [README](./edge-mtmc-tracker/README.md) · [STATUS](./edge-mtmc-tracker/STATUS.md) · [LESSONS](./edge-mtmc-tracker/LESSONS.md) · [PRD](./edge-mtmc-tracker/docs/01-PRD-AND-SCOPE.md) · [Error/Runbooks](./edge-mtmc-tracker/docs/09-ERROR-CONVENTIONS-LOGGING-AND-RUNBOOKS.md) |
+| **[edge-mtmc-tracker](https://github.com/nkthienai-lucky/edge-mtmc-tracker)** | `M0 — Spec & Architecture` | **Edge-Cloud Multi-Camera Multi-Target Tracking (MTMC) & Smart City Analytics**: Media Plane (`MediaMTX`) + Native WSL2 Multi-Stream Batched GPU Worker (`TensorRT 10.8+ FP16`, `CV-CUDA`/`Kornia`, `BaseDetector`) + Improved SCT (`C-BIoU`, `NSA Kalman`) + Lazy Quality-Aware Re-ID (`OSNet-AIN`/`ResNet18-IBN`, `512-dim float16`) + `NATS JetStream` + `Qdrant` Spatio-Temporal Graph & `k`-Reciprocal Re-ranking + `FastAPI` + Anti-False-Alarm Rules *(v2 tùy chọn: Rust `edge-rs`, `$0` Cloudflare, `gemini-decision-1`)* | [README](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/README.md) · [STATUS](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/STATUS.md) · [LESSONS](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/LESSONS.md) · [PRD](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/docs/01-PRD-AND-SCOPE.md) · [Error/Runbooks](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/docs/09-ERROR-CONVENTIONS-LOGGING-AND-RUNBOOKS.md) · [Tech Stack Matrix](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/docs/11-FINAL-TECH-STACK-DECISION-MATRIX.md) |
 
 > Xem lộ trình tổng thể các dự án CV tiếp theo tại [ROADMAP.md](./ROADMAP.md) và quy chuẩn chung toàn workspace (Mã lỗi, Log, VMS Policy) tại [CONVENTIONS.md](./CONVENTIONS.md).
 
@@ -20,18 +20,13 @@ Mỗi thư mục con là một **repository độc lập** (có lịch sử Git,
 
 | Thành phần | Thông số cục bộ đã xác nhận | Ghi chú triển khai CV / Edge |
 |---|---|---|
-| **GPU** | `NVIDIA GeForce RTX 5060` (`8,151 MiB` VRAM, Blackwell `sm_120`) | Dùng để train/fine-tune YOLO11, build TensorRT `FP16`/`INT8` engine và mô phỏng đa luồng Edge-Cloud |
-| **CPU / RAM** | `Intel(R) Core(TM) i7-10700` (16 threads), `23 GiB` RAM | Đủ chạy 3–4 container Edge Node song song + Central Aggregator + Redis/FastAPI |
-| **Toolchain** | `Docker`, `Python 3.14.4`, `uv` | Tách môi trường bằng `uv` hoặc Docker CUDA image tương thích Blackwell (`sm_120`) |
+| **GPU** | `NVIDIA GeForce RTX 5060` (`8,151 MiB` VRAM, Blackwell `sm_120`) | Dùng để fine-tune, build TensorRT `10.8+` `FP16`/`INT8` engine và chạy **1 Native WSL2 Multi-Stream Batched GPU Worker** |
+| **CPU / RAM** | `Intel(R) Core(TM) i7-10700` (16 threads), `23 GiB` RAM (`~16 GiB` khả dụng) | Chạy Docker CPU infra (`MediaMTX`, `NATS JetStream`, `Qdrant`, `FastAPI` Central Server) *(Docker WSL2 hiện chỉ có runtime `runc`, không chạy GPU container `--gpus all`)* |
+| **Toolchain** | `uv` (ghim **`Python 3.12`**, host có `3.14.4`), `Docker (runc)`, `rustc 1.100.0`, `go 1.26.8`, `ffmpeg 8.0.1 (cuda)`, `cloudflared` | Môi trường Python tách qua `uv` ghim `3.12.16` để ổn định wheel CUDA `12.8+`/TRT/`TrackEval` trên Blackwell (`sm_120`) |
 
 ---
 
-## Quy ước tổ chức & Git Submodule
+## Quy ước tổ chức & Independent Polyrepos (Option B)
 
-- Hiện tại, các dự án con (như `edge-mtmc-tracker/`) được khởi tạo làm **standalone git repo** và được liệt kê trong `.gitignore` của repo cha để tránh tạo `gitlink` cục bộ chưa có remote URL.
-- Khi đẩy các repo lên GitHub, có thể chuyển sang quản lý qua Git Submodules nếu muốn:
-
-```bash
-# Ví dụ sau khi tạo remote cho edge-mtmc-tracker
-git submodule add git@github.com:<username>/edge-mtmc-tracker.git edge-mtmc-tracker
-```
+- Workspace áp dụng mô hình **Independent Polyrepos + Hub Repo**: mỗi dự án con (như `edge-mtmc-tracker/`) là một **standalone git repository** đẩy lên repository GitHub riêng biệt và được ghim/cài CI độc lập, đồng thời được liệt kê trong `.gitignore` của repo Hub `AI-Engineer-CV`.
+- Không dùng Git Submodules cho các dự án con vì trên giao diện web GitHub, đường dẫn Markdown trỏ sâu vào bên trong submodule (`./subrepo/docs/...`) sẽ trả về `404` và phát sinh nhiễu commit cập nhật SHA ở repo cha; thay vào đó, repo Hub liên kết trực tiếp qua URL GitHub đầy đủ.

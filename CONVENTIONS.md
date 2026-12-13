@@ -16,6 +16,7 @@ Mỗi repo dự án anh em trong `AI-Engineer-CV/` (như `edge-mtmc-tracker/`, `
 | `docs/01-PRD-AND-SCOPE.md` | Đặc tả bài toán gọn (1–2 trang), Goals/Non-Goals, KPI định lượng & Milestone | `M0` |
 | `docs/adr/ADR-*.md` | Architecture Decision Records ghi lại lý do chọn/bỏ từng phương án | `M0` (thêm khi chốt kiến trúc) |
 | `docs/` chi tiết & Runbooks (`09-ERROR-CONVENTIONS-...`) | Công thức thuật toán, tối ưu Edge, hợp đồng dữ liệu, mã lỗi & Runbook sự cố | Phác thảo `M0`, chốt sau `M2–M4` |
+| `.github/workflows/ci.yml` & `.github/PULL_REQUEST_TEMPLATE.md` | Hard gate CI trên GitHub Actions khớp `./ops/verify.sh` & mẫu Pull Request chuẩn | `M1` |
 
 ---
 
@@ -46,3 +47,35 @@ Theo [ADR-004](https://github.com/nkthienai-lucky/edge-mtmc-tracker/blob/main/do
 - **Trung thực số liệu:** Không ước lượng hay điền sẵn số `HOTA`, `IDF1`, `FPS`, `VRAM` vào `STATUS.md` khi chưa chạy `TrackEval` (hoặc MTMC evaluator) / benchmark script trên phần cứng thực tế.
 - **Postmortem bắt buộc:** Mọi lỗi `P0`/`P1`, lỗi im lặng CV hoặc bẫy môi trường (`sm_120`, `INT8` drop, clock skew) đều phải ghi vào `LESSONS.md` kèm test hồi quy tương ứng (tách bạch ghi chú nghiên cứu trước khi code khỏi nhật ký sự cố thực thi).
 - **Ranh giới bản quyền & Bảo mật dữ liệu:** Tách model `AGPL-3.0` (`Ultralytics`) khỏi lõi bằng `BaseDetector` (`ONNX/TRT`) để đổi sang `RT-DETR`/`DEIMv2-Nano` (`Apache-2.0`) khi thương mại hóa; mọi crate Rust (nếu dùng ở v2) bắt buộc bật `rustls` (cấm `openssl-sys`); và mọi Cloud AI API ngoài biên bắt buộc bật chốt `PRIVACY_MODE=strict`.
+
+---
+
+## 5. Quy trình Pull Request, CI/CD, Code Review & Merge (Team Standard)
+
+Quy chuẩn bắt buộc cho mọi repository trong `AI-Engineer-CV/` nhằm kết hợp **Layer 6 (CI + Branch Protection)** và **Layer 7 (Review đối kháng có chủ đích)**:
+
+### 5.1. Lớp cưỡng chế tự động (Layer 6 — Branch Protection + CI)
+
+- **Bảo vệ `main` trên GitHub:** Cấm đẩy commit trực tiếp lên `main` (`GH006`); mọi thay đổi bắt buộc đi qua Pull Request và đạt đủ **Required Status Checks** xanh.
+- **Quy chuẩn `.github/workflows/ci.yml`:**
+  - Chỉ trigger trên `push: branches: [main]` và `pull_request: branches: [main]` (không lặp `"feat/**"` trong `push` để tránh chạy trùng 2 lần cho cùng một PR).
+  - Bật `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` để hủy run cũ khi đẩy commit sửa review.
+  - Bật cache phụ thuộc (`astral-sh/setup-uv` với `enable-cache: true`, kèm `Swatinem/rust-cache@v2` nếu repo có crate Rust).
+  - Chạy đúng `./ops/verify.sh` khớp 1:1 với cổng kiểm chứng local.
+- **Mẫu PR chuẩn:** Dùng [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) và nhân bản sang từng repo dự án.
+
+### 5.2. Quy trình 6 bước chuẩn team (Layer 7)
+
+| Bước | Hành động bắt buộc | Cổng kiểm soát |
+|---|---|---|
+| **1. Branching** | Tách nhánh mới từ `origin/main` mới nhất theo prefix `feat/<scope>`, `fix/<scope>`, `docs/<scope>`, `refactor/<scope>`, `chore/<scope>` | Cấm code/commit trực tiếp trên `main` |
+| **2. Local Gate** | Chạy `./ops/verify.sh` (format, lint/`TID251`, `mypy --strict`, unit/parity tests, `cargo test` & `Cargo.lock`) | PASS 100% trước khi `git push` |
+| **3. Open PR** | `git push -u origin <branch>` và mở PR vào `main`, điền đủ [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) | Chỉ ghi log/số đo thực tế |
+| **4. CI Green** | Theo dõi GitHub Actions (`gh pr checks <PR> --watch`) cho tới khi toàn bộ Required Status Checks xanh | Cấm merge khi CI đỏ hoặc pending |
+| **5. Independent Review & Sign-off** | Thực hiện **1 lượt review đối kháng độc lập** trên `gh pr diff <PR>` (soi logic, edge case, parity, import/license boundary, độ trung thực docs/số liệu), comment finding trực tiếp lên PR, vá từng finding bằng commit mới trên cùng nhánh và chờ CI xanh lại | **Dừng chờ chủ repo (owner) duyệt trước khi merge** (trừ khi đã ủy quyền rõ cho PR đó) |
+| **6. Merge & Cleanup** | Chọn đúng chiến lược merge, xóa nhánh trên remote & local, kéo `main` về sạch (`git pull --ff-only origin main`) | Không dùng `--admin` bypass cho việc thường ngày |
+
+- **Quy tắc chọn kiểu Merge:**
+  - **Merge commit (`--merge`)** cho PR feature/milestone có ghi cụ thể Git SHA trong `STATUS.md` / `LESSONS.md` (giữ nguyên SHA tham chiếu trên lịch sử `main`).
+  - **Squash (`--squash`)** cho PR nhỏ đơn mục đích (`fix`, `docs`, `chore`) không tham chiếu SHA trung gian.
+- **Ngoại lệ khẩn cấp:** Không dùng `--admin` để bỏ qua PR/CI trong quy trình bình thường; chỉ dùng cho hotfix khẩn cấp khi hạ tầng CI gặp sự cố và bắt buộc ghi hậu kiểm vào `LESSONS.md`.

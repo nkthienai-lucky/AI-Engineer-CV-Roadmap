@@ -33,3 +33,11 @@ Mỗi dự án là một **repository độc lập nằm ngang hàng** trong th�
 
 - Workspace áp dụng mô hình **Independent Polyrepos + Roadmap Hub Repo** (không lồng `.git`): thư mục gốc `AI-Engineer-CV/` là thư mục chứa thuần (không có `.git`), bên trong gồm repo Hub `AI-Engineer-CV-Roadmap/` nằm ngang hàng với từng repo dự án độc lập (`edge-mtmc-tracker/`, `smart-traffic-vn/`...).
 - Không dùng Git Submodules vì trên giao diện web GitHub, đường dẫn Markdown trỏ sâu vào bên trong submodule (`./subrepo/docs/...`) sẽ trả về `404` và phát sinh nhiễu commit cập nhật SHA; thay vào đó, repo `AI-Engineer-CV-Roadmap` liên kết trực tiếp tới từng repo qua URL GitHub đầy đủ.
+
+## Kiểm tra tài liệu (CI gate)
+
+Repo này chỉ chứa tài liệu; CI chạy `./ops/verify.sh` (cần `python3` ≥ 3.9, không cần cài thêm gói nào) để bắt link/anchor Markdown tương đối bị hỏng, secrets lọt vào repo và merge-conflict marker. Chạy local trước khi đẩy PR:
+
+```bash
+./ops/verify.sh
+```

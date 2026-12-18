@@ -62,6 +62,7 @@ Quy chuẩn bắt buộc cho mọi repository trong `AI-Engineer-CV/` nhằm k�
   - Bật `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }` để hủy run cũ khi đẩy commit sửa review.
   - Bật cache phụ thuộc (`astral-sh/setup-uv` với `enable-cache: true`, kèm `Swatinem/rust-cache@v2` nếu repo có crate Rust).
   - Chạy đúng `./ops/verify.sh` khớp 1:1 với cổng kiểm chứng local.
+- **Repo Hub docs-only (`AI-Engineer-CV-Roadmap`):** `./ops/verify.sh` chạy `python3 ops/check_docs.py` (thuần stdlib, không cần `uv`/`pip`) để kiểm tra (1) mọi link/anchor tương đối trong `*.md` trỏ tới file/heading tồn tại, (2) không lọt mẫu secrets (AWS/GitHub/Anthropic/OpenAI/Google/Slack key, private key, JWT, credential trong URL, gán cứng `token/secret/password`), (3) không còn merge-conflict marker. Chạy local: `./ops/verify.sh` (hoặc `python3 ops/check_docs.py --self-test` để chạy riêng bộ test của checker); CI `.github/workflows/ci.yml` chạy đúng lệnh này.
 - **Mẫu PR chuẩn:** Dùng [.github/PULL_REQUEST_TEMPLATE.md](./.github/PULL_REQUEST_TEMPLATE.md) và nhân bản sang từng repo dự án.
 
 ### 5.2. Quy trình 6 bước chuẩn team (Layer 7)
